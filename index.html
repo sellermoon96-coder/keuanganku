@@ -1012,6 +1012,94 @@ tr.t td { font-weight: 700; border-top: 2px solid var(--ink); }
   white-space: nowrap;
 }
 
+/* Kalkulator Biaya Marketplace */
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.calc-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+@media (max-width: 560px) {
+  .calc-form { grid-template-columns: 1fr; }
+}
+.calc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.calc-pill {
+  border: 1px solid var(--ln);
+  background: var(--sf2);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 7px 13px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.calc-pill:hover { border-color: var(--ac); }
+.calc-pill.active {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: #fff;
+}
+.calc-bar {
+  display: flex;
+  height: 16px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--sf2);
+  border: 1px solid var(--ln);
+  margin: 10px 0 8px;
+}
+.calc-bar > div { height: 100%; transition: width 0.2s ease; }
+.calc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+.calc-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+}
+.calc-tbl tbody tr { cursor: pointer; }
+.calc-tbl tbody tr.is-active td { background: var(--ac-soft); }
+.calc-tbl th:nth-child(1),
+.calc-tbl td:nth-child(1),
+.calc-tbl th:nth-child(2),
+.calc-tbl td:nth-child(2) { text-align: left; }
+.calc-tbl th:nth-child(n+3),
+.calc-tbl td:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
+.calc-mbar {
+  width: 72px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--sf2);
+  border: 1px solid var(--ln);
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.calc-mbar > i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+
 /* Financial Reports */
 .rl { max-width: 820px; margin: 0 auto 16px; }
 .rl h2 { text-align: center; font-size: 18px; margin: 0; justify-content: center; }
@@ -2485,6 +2573,7 @@ const NAV_GROUPS = [
   ],
   [
     { id: "inv", label: "Persediaan Barang", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>` },
+    { id: "calc", label: "Kalkulator Biaya", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="10" y2="18"/><line x1="14" y1="18" x2="16" y2="18"/></svg>` },
     { id: "setup", label: "Setup & Daftar Akun", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>` },
     { id: "data", label: "Pengaturan", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>` }
   ]
@@ -2498,6 +2587,7 @@ const TAB_TITLES = {
   beli: "Pembelian Barang",
   hp: "Hutang & Piutang",
   inv: "Persediaan Barang",
+  calc: "Kalkulator Biaya",
   setup: "Setup & Daftar Akun",
   data: "Pengaturan"
 };
@@ -6330,16 +6420,471 @@ function bindT() {
   }
 }
 
+const CALC_PLATFORMS = {
+  shopee: { label: "Shopee", color: "#ee4d2d", admPct: 8.0, transPct: 0, promoPct: 0, fix: 1250, ongkirPct: 4.0, affPct: 0, umkmPct: 0.5 },
+  shopee_mall: { label: "Shopee Mall", color: "#b91c1c", admPct: 10.5, transPct: 0, promoPct: 0, fix: 1250, ongkirPct: 4.0, affPct: 0, umkmPct: 0.5 },
+  lazada: { label: "Lazada", color: "#2563eb", admPct: 7.5, transPct: 0, promoPct: 0, fix: 0, ongkirPct: 4.5, affPct: 0, umkmPct: 0.5 },
+  tiktok: { label: "TikTok Shop", color: "#db2777", admPct: 6.5, transPct: 0, promoPct: 0, fix: 1000, ongkirPct: 4.0, affPct: 0, umkmPct: 0.5 }
+};
+
+function hitungSimulasiPlatform(d, fee) {
+  const hrg = Math.max(0, +d.hrg || 0);
+  const vc = Math.max(0, +d.vc || 0);
+  const net = Math.max(0, hrg - vc);
+  const mod = Math.max(0, +d.mod || 0);
+  const pack = Math.max(0, +d.pack || 0);
+  const admPct = Math.max(0, +fee.admPct || 0);
+  const transPct = Math.max(0, +fee.transPct || 0);
+  const promoPct = Math.max(0, +fee.promoPct || 0);
+  const ongkirPct = Math.max(0, +(fee.ongkirPct != null ? fee.ongkirPct : fee.layPct) || 0);
+  const affPct = Math.max(0, +fee.affPct || 0);
+  const umkmPct = Math.max(0, +fee.umkmPct || 0);
+  const fix = Math.max(0, +fee.fix || 0);
+  const totPct = admPct + transPct + promoPct + ongkirPct + affPct + umkmPct;
+  const admRp = Math.round(net * (totPct / 100) + fix);
+  const labaSblm = net - mod - pack - admRp;
+  const marginSblm = net > 0 ? labaSblm / net : 0;
+  const ppnMul = d.ppnIklan ? 1.11 : 1;
+
+  const roasBep = marginSblm > 0 ? (1 / marginSblm) * ppnMul : Infinity;
+  const targetProfit = Math.round(net * (Math.max(0, +d.targetMargin || 0) / 100));
+  const maxIklanTot = labaSblm - targetProfit;
+  const maxIklanDpp = maxIklanTot / ppnMul;
+  const roasIdeal = maxIklanDpp > 0 && net > 0 ? net / maxIklanDpp : Infinity;
+
+  const acos = Math.max(0, +d.acos || 0);
+  const iklanDpp = Math.round(net * (acos / 100));
+  const iklanPpn = d.ppnIklan ? Math.round(iklanDpp * 0.11) : 0;
+  const iklanTot = iklanDpp + iklanPpn;
+  const roasNow = iklanDpp > 0 ? net / iklanDpp : 0;
+  const profit = labaSblm - iklanTot;
+  const marginPct = net > 0 ? (profit / net) * 100 : 0;
+
+  const varPct = (totPct + acos * ppnMul + Math.max(0, +d.targetMargin || 0)) / 100;
+  const rekHarga = varPct < 0.98
+    ? Math.ceil((((mod + pack + fix) / (1 - varPct)) + vc) / 500) * 500
+    : Infinity;
+
+  return {
+    hrg, vc, net, mod, pack, totPct, admRp, labaSblm,
+    roasBep, roasIdeal, iklanDpp, iklanPpn, iklanTot, roasNow, profit, marginPct, rekHarga
+  };
+}
+
+function renderCalcComparisonRows(D) {
+  const fmtRoas = v => (!isFinite(v) || v <= 0 ? "Tidak Terkejar" : v.toFixed(2) + "x");
+  const rows = Object.keys(CALC_PLATFORMS).map(k => {
+    const fk = D.fees[k] || CALC_PLATFORMS[k];
+    return { k, fk, r: hitungSimulasiPlatform(D, fk) };
+  });
+  const maxProfit = Math.max(...rows.map(x => x.r.profit));
+
+  return rows.map(({ k, fk, r }) => {
+    const isBest = r.profit === maxProfit && maxProfit > 0;
+    const diff = r.profit - maxProfit;
+    const barW = Math.max(0, Math.min(100, r.marginPct * 2.5));
+    const barClr = r.marginPct >= 15 ? "var(--pos)" : r.marginPct >= 0 ? "var(--warn)" : "var(--neg)";
+    const pClr = (CALC_PLATFORMS[k] && CALC_PLATFORMS[k].color) || "var(--ac)";
+    return `<tr data-cplat-row="${k}" class="${D.platform === k ? "is-active" : ""}">
+      <td style="border-left:4px solid ${pClr}">
+        <span style="display:inline-flex;align-items:center;gap:6px">
+          <i style="width:9px;height:9px;border-radius:99px;background:${pClr};display:inline-block;flex-shrink:0"></i>
+          <b>${esc(CALC_PLATFORMS[k].label)}</b>
+        </span>
+        ${isBest ? ` <span class="badge ok" style="margin-left:4px;font-size:10.5px">★ Paling Untung</span>` : ""}
+      </td>
+      <td>${r.totPct.toFixed(1)}%${fk.fix ? " + " + rp(fk.fix) : ""}</td>
+      <td>${rp(r.admRp)}</td>
+      <td>${rp(r.labaSblm)}</td>
+      <td>
+        <div><b>${fmtRoas(r.roasBep)}</b> <span class="mut" style="font-size:11px">BEP</span></div>
+        <div class="pos" style="font-size:12px"><b>${fmtRoas(r.roasIdeal)}</b> <span class="mut" style="font-size:11px">Ideal</span></div>
+      </td>
+      <td>${isFinite(r.rekHarga) ? `<b>${rp(r.rekHarga)}</b>` : `<span class="mut">–</span>`}</td>
+      <td>
+        <div class="${r.profit < 0 ? "neg" : "pos"}">
+          <b>${rp(r.profit)}</b>
+          <span class="calc-mbar" title="Margin ${r.marginPct.toFixed(1)}%"><i style="width:${barW.toFixed(0)}%;background:${barClr}"></i></span>
+        </div>
+        <div style="font-size:11.5px">
+          <span class="mut">${r.marginPct.toFixed(1)}%</span>
+          ${!isBest && maxProfit > 0 ? `<span class="neg" style="margin-left:6px">${rp(diff)}</span>` : ""}
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function renderCalcAdsPanel(D) {
+  const plat = CALC_PLATFORMS[D.platform] || CALC_PLATFORMS.shopee;
+  const fee = D.fees[D.platform] || plat;
+  const r = hitungSimulasiPlatform(D, fee);
+  const ppnMul = D.ppnIklan ? 1.11 : 1;
+  const targetProfitRp = Math.round(r.net * (Math.max(0, +D.targetMargin || 0) / 100));
+  const maxCpa = Math.max(0, Math.round((r.labaSblm - targetProfitRp) / ppnMul));
+  const maxAcos = isFinite(r.roasIdeal) && r.roasIdeal > 0 ? (100 / r.roasIdeal) : 0;
+  const qtyHari = Math.max(0, +D.targetQtyHari || 0);
+  const budgetHari = Math.round(r.iklanTot * qtyHari);
+  const profitHari = Math.round(r.profit * qtyHari);
+  const profitBulan = profitHari * 30;
+
+  let stCls = "ok", stLabel = "Layak Diiklankan (Otomatis / GMV Max)", saran = "";
+  if (!isFinite(r.roasIdeal) || r.roasIdeal <= 0) {
+    stCls = "no";
+    stLabel = "Utamakan Organik / Naikkan Harga";
+    saran = `Laba sebelum iklan (${rp(r.labaSblm)}) belum mencukupi target margin ${D.targetMargin}% sambil beriklan.` +
+      (isFinite(r.rekHarga) ? ` Coba sesuaikan harga jual ke sekitar ${rp(r.rekHarga)} atau turunkan target margin.` : "");
+  } else if (r.roasIdeal > 12) {
+    stCls = "wn";
+    stLabel = "Iklan Selektif (Exact Keyword)";
+    saran = `Target ROAS ${r.roasIdeal.toFixed(2)}x cukup tinggi. Gunakan kata kunci spesifik atau produk unggulan, dan jaga biaya per pesanan maksimal ${rp(maxCpa)}.`;
+  } else {
+    saran = `Margin sehat untuk iklan berbayar di ${plat.label}. Pasang Target ROAS minimal ${r.roasIdeal.toFixed(2)}x (batas impas ${isFinite(r.roasBep) ? r.roasBep.toFixed(2) + "x" : "–"}).`;
+  }
+
+  return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="badge ${stCls}">${stLabel}</span>
+        <span class="mut" style="font-size:12.5px">Platform aktif: <b style="color:${plat.color}">${esc(plat.label)}</b></span>
+      </div>
+    </div>
+    <p style="margin:0 0 14px;color:var(--mut);font-size:13px;line-height:1.5">${esc(saran)}</p>
+    <div class="kpis" style="margin-bottom:14px">
+      <div class="kpi">
+        <span>Target ROAS Minimal</span>
+        <b class="${isFinite(r.roasIdeal) && r.roasIdeal > 0 ? "pos" : "neg"}">${isFinite(r.roasIdeal) && r.roasIdeal > 0 ? r.roasIdeal.toFixed(2) + "x" : "Tidak Terkejar"}</b>
+        <small>Batas BEP (rugi): ${isFinite(r.roasBep) ? r.roasBep.toFixed(2) + "x" : "–"}</small>
+      </div>
+      <div class="kpi">
+        <span>Maksimal ACOS Iklan</span>
+        <b>${maxAcos > 0 ? maxAcos.toFixed(1) + "%" : "0%"}</b>
+        <small>Di dashboard iklan ${esc(plat.label)}</small>
+      </div>
+      <div class="kpi">
+        <span>Batas Biaya / Order (CPA)</span>
+        <b>${rp(maxCpa)}</b>
+        <small>${D.ppnIklan ? "Sebelum PPN 11%" : "Tanpa PPN"}</small>
+      </div>
+      <div class="kpi">
+        <span>Est. Profit Bulanan (${qtyHari} pcs/hr)</span>
+        <b class="${profitBulan < 0 ? "neg" : "pos"}">${rp(profitBulan)}</b>
+        <small>Budget iklan/hari: <b>${rp(budgetHari)}</b></small>
+      </div>
+    </div>`;
+}
+
+function calcView() {
+  if (!S.calcDraft) {
+    const defDraft = {
+      sku: "",
+      platform: "shopee",
+      hrg: 270000,
+      mod: 180000,
+      vc: 0,
+      pack: 2000,
+      acos: 8,
+      ppnIklan: true,
+      targetMargin: 20,
+      targetQtyHari: 10,
+      fees: JSON.parse(JSON.stringify(CALC_PLATFORMS))
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem("elzamora_calc_draft") || "null");
+      if (saved && typeof saved === "object") {
+        const mergedFees = {};
+        Object.keys(CALC_PLATFORMS).forEach(k => {
+          const sf = (saved.fees && saved.fees[k]) || {};
+          mergedFees[k] = {
+            ...defDraft.fees[k],
+            ...sf,
+            ongkirPct: sf.ongkirPct != null ? sf.ongkirPct : (sf.layPct != null ? sf.layPct : defDraft.fees[k].ongkirPct)
+          };
+        });
+        S.calcDraft = {
+          ...defDraft,
+          ...saved,
+          fees: mergedFees
+        };
+      } else {
+        S.calcDraft = defDraft;
+      }
+    } catch (e) {
+      S.calcDraft = defDraft;
+    }
+  }
+  const D = S.calcDraft;
+  const fee = D.fees[D.platform] || CALC_PLATFORMS.shopee;
+  const res = hitungSimulasiPlatform(D, fee);
+  const fmtRoas = v => (!isFinite(v) || v <= 0 ? "Tidak Terkejar" : v.toFixed(2) + "x");
+
+  const skuMap = new Map();
+  SKUS.forEach(x => skuMap.set(x.sku.toLowerCase(), { sku: x.sku, nama: x.nama }));
+  INV.forEach(i => skuMap.set(i.sku.toLowerCase(), { sku: i.sku, nama: i.nama }));
+  const skuOpts = [...skuMap.values()]
+    .sort((a, b) => a.sku.localeCompare(b.sku))
+    .map(i => `<option value="${esc(i.sku)}">${esc(i.sku + " — " + i.nama)}</option>`)
+    .join("");
+
+  const pMod = res.net > 0 ? Math.min(100, (res.mod / res.net) * 100) : 0;
+  const pAdm = res.net > 0 ? Math.min(100 - pMod, ((res.admRp + res.pack) / res.net) * 100) : 0;
+  const pIkl = res.net > 0 ? Math.min(100 - pMod - pAdm, (res.iklanTot / res.net) * 100) : 0;
+  const pPrf = Math.max(0, 100 - pMod - pAdm - pIkl);
+
+  return `<div class="kpis">
+    <div class="kpi">
+      <span>Estimasi Profit Bersih / pcs</span>
+      <b id="ck-profit" class="${res.profit < 0 ? "neg" : "pos"}">${rp(res.profit)}</b>
+      <small id="ck-margin">Margin Bersih: ${res.marginPct.toFixed(1)}%</small>
+    </div>
+    <div class="kpi">
+      <span>Total Biaya Admin (${esc(fee.label)})</span>
+      <b id="ck-adm">${rp(res.admRp)}</b>
+      <small id="ck-adm-pct">${res.totPct.toFixed(1)}%${fee.fix ? " + " + rp(fee.fix) : ""}</small>
+    </div>
+    <div class="kpi">
+      <span>ROAS BEP (Titik Impas)</span>
+      <b id="ck-roas-bep">${fmtRoas(res.roasBep)}</b>
+      <small id="ck-bep-sub">${D.ppnIklan ? "Sudah termasuk PPN iklan 11%" : "Tanpa PPN iklan"}</small>
+    </div>
+    <div class="kpi">
+      <span>ROAS Ideal</span>
+      <b id="ck-roas-ideal" class="pos">${fmtRoas(res.roasIdeal)}</b>
+      <small id="ck-roas-now">${res.roasNow > 0 ? "Simulasi saat ini: " + res.roasNow.toFixed(2) + "x" : "Tanpa iklan"}</small>
+    </div>
+  </div>
+
+  <div class="calc-grid">
+    <div class="panel">
+      <h2>Data Produk &amp; Harga</h2>
+      <div class="calc-form">
+        <label style="grid-column:1 / -1">Ambil dari Produk (SKU) — Opsional
+          <select id="c-sku">
+            <option value="">-- Input manual atau pilih produk --</option>
+            ${skuOpts}
+          </select>
+        </label>
+        <label>Harga Jual (Rp)<input type="number" id="c-hrg" min="0" value="${D.hrg}"></label>
+        <label>Harga Modal / HPP (Rp)<input type="number" id="c-mod" min="0" value="${D.mod}"></label>
+        <label>Voucher Toko (Rp)<input type="number" id="c-vc" min="0" value="${D.vc}"></label>
+        <label>Packing &amp; Lainnya (Rp)<input type="number" id="c-pack" min="0" value="${D.pack}"></label>
+        <label>Target Margin Bersih (%)<input type="number" id="c-target" min="0" max="90" step="1" value="${D.targetMargin}"></label>
+        <label>Budget Iklan / ACOS (%)<input type="number" id="c-acos" min="0" max="100" step="0.5" value="${D.acos}"></label>
+      </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+        <label style="flex-direction:row;align-items:center;gap:8px;cursor:pointer;color:var(--ink)">
+          <input type="checkbox" id="c-ppn" ${D.ppnIklan ? "checked" : ""} style="width:16px;height:16px;margin:0">
+          <span>Hitung PPN Iklan 11% otomatis</span>
+        </label>
+        <button type="button" class="btn" id="c-kirim">Kirim</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Biaya Platform &amp; Komposisi Harga</h2>
+      <div class="calc-pills">
+        ${Object.keys(CALC_PLATFORMS).map(k => {
+          const p = CALC_PLATFORMS[k];
+          const act = D.platform === k;
+          const stPill = act
+            ? `background:${p.color};border-color:${p.color};color:#fff`
+            : `border-left:3px solid ${p.color}`;
+          return `<button type="button" class="calc-pill ${act ? "active" : ""}" data-cplat="${k}" style="${stPill}">${esc(p.label)}</button>`;
+        }).join("")}
+      </div>
+      <div class="calc-form">
+        <label>Komisi Platform (%)<input type="number" id="c-adm-pct" min="0" max="50" step="0.1" value="${fee.admPct || 0}"></label>
+        <label>Biaya Transaksi (%)<input type="number" id="c-trans-pct" min="0" max="50" step="0.1" value="${fee.transPct || 0}"></label>
+        <label>Biaya Promo XTRA (%)<input type="number" id="c-promo-pct" min="0" max="50" step="0.1" value="${fee.promoPct || 0}"></label>
+        <label>Biaya Proses Pesanan (Rp)<input type="number" id="c-fix" min="0" step="50" value="${fee.fix || 0}"></label>
+        <label>Biaya Gratis Ongkir XTRA (%)<input type="number" id="c-ongkir-pct" min="0" max="50" step="0.1" value="${fee.ongkirPct || 0}"></label>
+        <label>Biaya Affiliasi (%)<input type="number" id="c-aff-pct" min="0" max="50" step="0.1" value="${fee.affPct || 0}"></label>
+        <label>Biaya Pajak UMKM (%)<input type="number" id="c-umkm-pct" min="0" max="20" step="0.1" value="${fee.umkmPct || 0}"></label>
+        <label>Iklan (+PPN 11%) / pcs<input id="c-iklan-rp" readonly value="${rp(res.iklanTot)}" style="background:var(--sf2);font-weight:700"></label>
+      </div>
+      <div style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:600">
+          <span>Komposisi dari Harga Jual Bersih (<b id="ck-net">${rp(res.net)}</b>)</span>
+          <span id="ck-laba-sblm">Laba Sblm Iklan: <b>${rp(res.labaSblm)}</b></span>
+        </div>
+        <div class="calc-bar" id="ck-bar">
+          <div style="width:${pMod.toFixed(1)}%;background:#64748b" title="Modal HPP"></div>
+          <div style="width:${pAdm.toFixed(1)}%;background:#f59e0b" title="Admin & Packing"></div>
+          <div style="width:${pIkl.toFixed(1)}%;background:#2b7de9" title="Iklan (+PPN)"></div>
+          <div style="width:${pPrf.toFixed(1)}%;background:#0f8a5f" title="Profit Bersih"></div>
+        </div>
+        <div class="calc-legend" id="ck-legend">
+          <span><i style="background:#64748b"></i>Modal ${pMod.toFixed(0)}%</span>
+          <span><i style="background:#f59e0b"></i>Admin &amp; Pack ${pAdm.toFixed(0)}%</span>
+          <span><i style="background:#2b7de9"></i>Iklan ${pIkl.toFixed(0)}%</span>
+          <span><i style="background:#0f8a5f"></i>Profit ${pPrf.toFixed(0)}%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel scroll">
+    <h2>
+      <span>Perbandingan Estimasi Keuntungan Antar Platform</span>
+      <span class="mut" style="font-size:12px;font-weight:500">Klik baris platform untuk mengedit persentase biayanya</span>
+    </h2>
+    <table class="calc-tbl">
+      <thead>
+        <tr>
+          <th>Platform</th>
+          <th>Skema Admin</th>
+          <th>Biaya Admin</th>
+          <th>Laba Sblm Iklan</th>
+          <th>ROAS (BEP / Ideal)</th>
+          <th title="Saran harga jual agar mencapai target margin bersih">Rek. Harga Jual</th>
+          <th>Est. Profit &amp; Margin</th>
+        </tr>
+      </thead>
+      <tbody id="ck-comp-body">
+        ${renderCalcComparisonRows(D)}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>
+      <span>Rekomendasi Setting Iklan &amp; Target Penjualan</span>
+      <label style="flex-direction:row;align-items:center;gap:8px;font-size:12.5px">
+        <span>Target Terjual / Hari (pcs)</span>
+        <input type="number" id="c-qty-hari" min="0" value="${D.targetQtyHari != null ? D.targetQtyHari : 10}" style="width:76px;padding:4px 8px;font-weight:700">
+      </label>
+    </h2>
+    <div id="ck-ads-panel">${renderCalcAdsPanel(D)}</div>
+  </div>`;
+}
+
+function bindCalc() {
+  const D = S.calcDraft;
+  const fmtRoas = v => (!isFinite(v) || v <= 0 ? "Tidak Terkejar" : v.toFixed(2) + "x");
+
+  const skuSel = document.getElementById("c-sku");
+  if (skuSel && D.sku) skuSel.value = D.sku;
+
+  const simpanCalcDraft = () => {
+    try { localStorage.setItem("elzamora_calc_draft", JSON.stringify(D)); } catch (e) {}
+  };
+
+  const updateCalc = () => {
+    simpanCalcDraft();
+    const fee = D.fees[D.platform] || CALC_PLATFORMS.shopee;
+    const res = hitungSimulasiPlatform(D, fee);
+    const set = (id, html, cls) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = html;
+      if (cls !== undefined) el.className = cls;
+    };
+    set("ck-profit", rp(res.profit), res.profit < 0 ? "neg" : "pos");
+    set("ck-margin", "Margin Bersih: " + res.marginPct.toFixed(1) + "%");
+    set("ck-adm", rp(res.admRp));
+    set("ck-adm-pct", res.totPct.toFixed(1) + "%" + (fee.fix ? " + " + rp(fee.fix) : ""));
+    set("ck-roas-bep", fmtRoas(res.roasBep));
+    set("ck-bep-sub", D.ppnIklan ? "Sudah termasuk PPN iklan 11%" : "Tanpa PPN iklan");
+    set("ck-roas-ideal", fmtRoas(res.roasIdeal), "pos");
+    set("ck-roas-now", res.roasNow > 0 ? "Simulasi saat ini: " + res.roasNow.toFixed(2) + "x" : "Tanpa iklan");
+    const ikRp = document.getElementById("c-iklan-rp");
+    if (ikRp) ikRp.value = rp(res.iklanTot);
+    set("ck-net", rp(res.net));
+    set("ck-laba-sblm", "Laba Sblm Iklan: <b>" + rp(res.labaSblm) + "</b>");
+
+    const pMod = res.net > 0 ? Math.min(100, (res.mod / res.net) * 100) : 0;
+    const pAdm = res.net > 0 ? Math.min(100 - pMod, ((res.admRp + res.pack) / res.net) * 100) : 0;
+    const pIkl = res.net > 0 ? Math.min(100 - pMod - pAdm, (res.iklanTot / res.net) * 100) : 0;
+    const pPrf = Math.max(0, 100 - pMod - pAdm - pIkl);
+    const bar = document.getElementById("ck-bar");
+    if (bar) {
+      bar.innerHTML = `<div style="width:${pMod.toFixed(1)}%;background:#64748b"></div>
+        <div style="width:${pAdm.toFixed(1)}%;background:#f59e0b"></div>
+        <div style="width:${pIkl.toFixed(1)}%;background:#2b7de9"></div>
+        <div style="width:${pPrf.toFixed(1)}%;background:#0f8a5f"></div>`;
+    }
+    set("ck-legend", `<span><i style="background:#64748b"></i>Modal ${pMod.toFixed(0)}%</span>
+      <span><i style="background:#f59e0b"></i>Admin &amp; Pack ${pAdm.toFixed(0)}%</span>
+      <span><i style="background:#2b7de9"></i>Iklan ${pIkl.toFixed(0)}%</span>
+      <span><i style="background:#0f8a5f"></i>Profit ${pPrf.toFixed(0)}%</span>`);
+
+    const compBody = document.getElementById("ck-comp-body");
+    if (compBody) {
+      compBody.innerHTML = renderCalcComparisonRows(D);
+      compBody.querySelectorAll("[data-cplat-row]").forEach(tr => {
+        tr.onclick = () => { bacaInputProduk(); D.platform = tr.dataset.cplatRow; simpanCalcDraft(); draw(); };
+      });
+    }
+    const adsPanel = document.getElementById("ck-ads-panel");
+    if (adsPanel) adsPanel.innerHTML = renderCalcAdsPanel(D);
+  };
+
+  if (skuSel) {
+    skuSel.onchange = () => {
+      const sku = skuSel.value;
+      D.sku = sku;
+      if (sku) {
+        const H = HPPM();
+        const invRow = INV.find(i => i.sku === sku);
+        const hpp = (H.st[sku] && H.st[sku].l) || (invRow && invRow.hrg) || D.mod;
+        const lastSale = [...P].reverse().find(p => p.sku === sku && p.hrg > 0);
+        D.mod = Math.round(hpp);
+        if (lastSale) D.hrg = Math.round(lastSale.hrg);
+        simpanCalcDraft();
+        draw();
+      }
+    };
+  }
+
+  const bacaInputProduk = () => {
+    const val = id => +(document.getElementById(id)?.value || 0);
+    D.hrg = val("c-hrg");
+    D.mod = val("c-mod");
+    D.vc = val("c-vc");
+    D.pack = val("c-pack");
+    D.targetMargin = val("c-target");
+    D.acos = val("c-acos");
+    const ppnEl = document.getElementById("c-ppn");
+    if (ppnEl) D.ppnIklan = ppnEl.checked;
+  };
+
+  const btnKirim = document.getElementById("c-kirim");
+  if (btnKirim) {
+    btnKirim.onclick = () => {
+      bacaInputProduk();
+      updateCalc();
+    };
+  }
+
+  const bindNum = (id, cb) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", () => { cb(el.value); updateCalc(); });
+  };
+  bindNum("c-adm-pct", v => (D.fees[D.platform].admPct = +v || 0));
+  bindNum("c-trans-pct", v => (D.fees[D.platform].transPct = +v || 0));
+  bindNum("c-promo-pct", v => (D.fees[D.platform].promoPct = +v || 0));
+  bindNum("c-fix", v => (D.fees[D.platform].fix = +v || 0));
+  bindNum("c-ongkir-pct", v => (D.fees[D.platform].ongkirPct = +v || 0));
+  bindNum("c-aff-pct", v => (D.fees[D.platform].affPct = +v || 0));
+  bindNum("c-umkm-pct", v => (D.fees[D.platform].umkmPct = +v || 0));
+  bindNum("c-qty-hari", v => (D.targetQtyHari = +v || 0));
+
+  document.querySelectorAll("[data-cplat]").forEach(btn => {
+    btn.onclick = () => { bacaInputProduk(); D.platform = btn.dataset.cplat; simpanCalcDraft(); draw(); };
+  });
+  document.querySelectorAll("[data-cplat-row]").forEach(tr => {
+    tr.onclick = () => { bacaInputProduk(); D.platform = tr.dataset.cplatRow; simpanCalcDraft(); draw(); };
+  });
+}
+
 function draw() {
   nav();
   const a = document.getElementById("app");
-  const T = { dash, lap, jurnal: jr, jual, hp, inv, beli, setup: st, data: dat };
-  const B = { dash: bindP, lap: bindL, jurnal: bindJ, jual: bindS, hp: bindH, inv: bindV, beli: bindB, setup: bindT, data: bindD };
+  const T = { dash, lap, jurnal: jr, jual, hp, inv, calc: calcView, beli, setup: st, data: dat };
+  const B = { dash: bindP, lap: bindL, jurnal: bindJ, jual: bindS, hp: bindH, inv: bindV, calc: bindCalc, beli: bindB, setup: bindT, data: bindD };
   try {
     a.innerHTML =
       banner() +
-      (T[S.tab] || dash)() +
-      (S.tab == "data" ? "" : '<p id="gd-wrap" style="margin-top:8px"><button class="x" id="gd" type="button" style="color:var(--ac)">⚙️ Kelola Cadangan Data &amp; Reset Database</button></p>');
+      (T[S.tab] || dash)();
 
     if (bannerTimer) {
       clearTimeout(bannerTimer);
