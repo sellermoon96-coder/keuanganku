@@ -1988,7 +1988,13 @@ async function sambungOnline() {
     const diperbaiki = sanitasiData();
     rebuildAK();
     setStatus("");
-    if (!ada || diperbaiki) simpanLokal();
+    if (!ada || diperbaiki) {
+      simpanLokal();
+    } else {
+      try {
+        localStorage.setItem("elzamora_4q26_v2", JSON.stringify({ JR, P, INV, BE, HP, CA, OP, AKUN, KATS, SKUS, LOCKED_MONTHS }));
+      } catch (e) {}
+    }
     return true;
   } catch (e) {
     setStatus("Mode offline (hanya browser ini)", true);
