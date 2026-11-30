@@ -1922,7 +1922,7 @@ const setStatus = (t, bad) => {
 function DOCS() {
   const o = {
     "keuangan/jr": { d: JR }, "keuangan/inv": { d: INV }, "keuangan/be": { d: BE }, "keuangan/hp": { d: HP },
-    "keuangan/ca": { d: CA }, "keuangan/op": { d: OP }, "keuangan/setup": { akun: AKUN, kats: KATS, skus: SKUS, lockedMonths: LOCKED_MONTHS }
+    "keuangan/ca": { d: CA }, "keuangan/op": { d: OP }, "keuangan/setup": { akun: AKUN, kats: KATS, skus: SKUS, lockedMonths: LOCKED_MONTHS, calcDraft: S.calcDraft || null }
   };
   const m = {};
   Object.keys(MP).forEach(k => (m[k] = []));
@@ -1963,7 +1963,7 @@ function terapkanDoc(path, d) {
   else if (a[1] == "hp") HP = d.d || [];
   else if (a[1] == "ca") CA = d.d || [];
   else if (a[1] == "op") OP = d.d || [];
-  else if (a[1] == "setup") { if (d.akun && d.akun.length) AKUN = d.akun; if (d.kats && d.kats.length) KATS = d.kats; if (d.skus && d.skus.length) SKUS = d.skus; LOCKED_MONTHS = Array.isArray(d.lockedMonths) ? [...new Set(d.lockedMonths)].sort() : []; }
+  else if (a[1] == "setup") { if (d.akun && d.akun.length) AKUN = d.akun; if (d.kats && d.kats.length) KATS = d.kats; if (d.skus && d.skus.length) SKUS = d.skus; LOCKED_MONTHS = Array.isArray(d.lockedMonths) ? [...new Set(d.lockedMonths)].sort() : []; if (d.calcDraft && typeof d.calcDraft === "object") { S.calcDraft = normalizeCalcDraft(d.calcDraft); try { localStorage.setItem("elzamora_calc_draft", JSON.stringify(S.calcDraft)); } catch (e) {} } }
   return true;
 }
 async function sambungOnline() {
@@ -6573,43 +6573,40 @@ function renderCalcAdsPanel(D) {
     </div>`;
 }
 
+function normalizeCalcDraft(raw) {
+  const defDraft = {
+    sku: "",
+    platform: "shopee",
+    hrg: 270000,
+    mod: 180000,
+    vc: 0,
+    pack: 2000,
+    acos: 8,
+    ppnIklan: true,
+    targetMargin: 20,
+    targetQtyHari: 10,
+    fees: JSON.parse(JSON.stringify(CALC_PLATFORMS))
+  };
+  if (!raw || typeof raw !== "object") return defDraft;
+  const mergedFees = {};
+  Object.keys(CALC_PLATFORMS).forEach(k => {
+    const sf = (raw.fees && raw.fees[k]) || {};
+    mergedFees[k] = {
+      ...defDraft.fees[k],
+      ...sf,
+      ongkirPct: sf.ongkirPct != null ? sf.ongkirPct : (sf.layPct != null ? sf.layPct : defDraft.fees[k].ongkirPct)
+    };
+  });
+  return { ...defDraft, ...raw, fees: mergedFees };
+}
+
 function calcView() {
   if (!S.calcDraft) {
-    const defDraft = {
-      sku: "",
-      platform: "shopee",
-      hrg: 270000,
-      mod: 180000,
-      vc: 0,
-      pack: 2000,
-      acos: 8,
-      ppnIklan: true,
-      targetMargin: 20,
-      targetQtyHari: 10,
-      fees: JSON.parse(JSON.stringify(CALC_PLATFORMS))
-    };
     try {
       const saved = JSON.parse(localStorage.getItem("elzamora_calc_draft") || "null");
-      if (saved && typeof saved === "object") {
-        const mergedFees = {};
-        Object.keys(CALC_PLATFORMS).forEach(k => {
-          const sf = (saved.fees && saved.fees[k]) || {};
-          mergedFees[k] = {
-            ...defDraft.fees[k],
-            ...sf,
-            ongkirPct: sf.ongkirPct != null ? sf.ongkirPct : (sf.layPct != null ? sf.layPct : defDraft.fees[k].ongkirPct)
-          };
-        });
-        S.calcDraft = {
-          ...defDraft,
-          ...saved,
-          fees: mergedFees
-        };
-      } else {
-        S.calcDraft = defDraft;
-      }
+      S.calcDraft = normalizeCalcDraft(saved);
     } catch (e) {
-      S.calcDraft = defDraft;
+      S.calcDraft = normalizeCalcDraft(null);
     }
   }
   const D = S.calcDraft;
@@ -6692,14 +6689,18 @@ function calcView() {
         }).join("")}
       </div>
       <div class="calc-form">
-        <label>Komisi Platform (%)<input type="number" id="c-adm-pct" min="0" max="50" step="0.1" value="${fee.admPct || 0}"></label>
-        <label>Biaya Transaksi (%)<input type="number" id="c-trans-pct" min="0" max="50" step="0.1" value="${fee.transPct || 0}"></label>
-        <label>Biaya Promo XTRA (%)<input type="number" id="c-promo-pct" min="0" max="50" step="0.1" value="${fee.promoPct || 0}"></label>
+        <label><span style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>Komisi Platform (%)</span><b id="c-rp-adm" style="color:var(--ac);font-size:11.5px;font-variant-numeric:tabular-nums">${rp(Math.round(res.net * (+fee.admPct || 0) / 100))}</b></span><input type="number" id="c-adm-pct" min="0" max="50" step="0.1" value="${fee.admPct || 0}"></label>
+        <label><span style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>Biaya Transaksi (%)</span><b id="c-rp-trans" style="color:var(--ac);font-size:11.5px;font-variant-numeric:tabular-nums">${rp(Math.round(res.net * (+fee.transPct || 0) / 100))}</b></span><input type="number" id="c-trans-pct" min="0" max="50" step="0.1" value="${fee.transPct || 0}"></label>
+        <label><span style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>Biaya Promo XTRA (%)</span><b id="c-rp-promo" style="color:var(--ac);font-size:11.5px;font-variant-numeric:tabular-nums">${rp(Math.round(res.net * (+fee.promoPct || 0) / 100))}</b></span><input type="number" id="c-promo-pct" min="0" max="50" step="0.1" value="${fee.promoPct || 0}"></label>
         <label>Biaya Proses Pesanan (Rp)<input type="number" id="c-fix" min="0" step="50" value="${fee.fix || 0}"></label>
-        <label>Biaya Gratis Ongkir XTRA (%)<input type="number" id="c-ongkir-pct" min="0" max="50" step="0.1" value="${fee.ongkirPct || 0}"></label>
-        <label>Biaya Affiliasi (%)<input type="number" id="c-aff-pct" min="0" max="50" step="0.1" value="${fee.affPct || 0}"></label>
-        <label>Biaya Pajak UMKM (%)<input type="number" id="c-umkm-pct" min="0" max="20" step="0.1" value="${fee.umkmPct || 0}"></label>
+        <label><span style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>Biaya Gratis Ongkir XTRA (%)</span><b id="c-rp-ongkir" style="color:var(--ac);font-size:11.5px;font-variant-numeric:tabular-nums">${rp(Math.round(res.net * (+fee.ongkirPct || 0) / 100))}</b></span><input type="number" id="c-ongkir-pct" min="0" max="50" step="0.1" value="${fee.ongkirPct || 0}"></label>
+        <label><span style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>Biaya Affiliasi (%)</span><b id="c-rp-aff" style="color:var(--ac);font-size:11.5px;font-variant-numeric:tabular-nums">${rp(Math.round(res.net * (+fee.affPct || 0) / 100))}</b></span><input type="number" id="c-aff-pct" min="0" max="50" step="0.1" value="${fee.affPct || 0}"></label>
+        <label><span style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span>Biaya Pajak UMKM (%)</span><b id="c-rp-umkm" style="color:var(--ac);font-size:11.5px;font-variant-numeric:tabular-nums">${rp(Math.round(res.net * (+fee.umkmPct || 0) / 100))}</b></span><input type="number" id="c-umkm-pct" min="0" max="20" step="0.1" value="${fee.umkmPct || 0}"></label>
         <label>Iklan (+PPN 11%) / pcs<input id="c-iklan-rp" readonly value="${rp(res.iklanTot)}" style="background:var(--sf2);font-weight:700"></label>
+      </div>
+      <div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--sf2);border:1px solid var(--ln);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+        <span style="font-size:12.5px;color:var(--mut);font-weight:600">Estimasi Penghasilan (Harga Jual − Biaya Platform)</span>
+        <b id="ck-penghasilan" style="font-size:16px;color:var(--ac);font-variant-numeric:tabular-nums">${rp(res.net - res.admRp)}</b>
       </div>
       <div style="margin-top:14px">
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:600">
@@ -6766,6 +6767,7 @@ function bindCalc() {
 
   const simpanCalcDraft = () => {
     try { localStorage.setItem("elzamora_calc_draft", JSON.stringify(D)); } catch (e) {}
+    syncOnline();
   };
 
   const updateCalc = () => {
@@ -6788,6 +6790,13 @@ function bindCalc() {
     set("ck-roas-now", res.roasNow > 0 ? "Simulasi saat ini: " + res.roasNow.toFixed(2) + "x" : "Tanpa iklan");
     const ikRp = document.getElementById("c-iklan-rp");
     if (ikRp) ikRp.value = rp(res.iklanTot);
+    set("c-rp-adm", rp(Math.round(res.net * (+fee.admPct || 0) / 100)));
+    set("c-rp-trans", rp(Math.round(res.net * (+fee.transPct || 0) / 100)));
+    set("c-rp-promo", rp(Math.round(res.net * (+fee.promoPct || 0) / 100)));
+    set("c-rp-ongkir", rp(Math.round(res.net * (+fee.ongkirPct || 0) / 100)));
+    set("c-rp-aff", rp(Math.round(res.net * (+fee.affPct || 0) / 100)));
+    set("c-rp-umkm", rp(Math.round(res.net * (+fee.umkmPct || 0) / 100)));
+    set("ck-penghasilan", rp(res.net - res.admRp));
     set("ck-net", rp(res.net));
     set("ck-laba-sblm", "Laba Sblm Iklan: <b>" + rp(res.labaSblm) + "</b>");
 
@@ -6845,6 +6854,16 @@ function bindCalc() {
     D.acos = val("c-acos");
     const ppnEl = document.getElementById("c-ppn");
     if (ppnEl) D.ppnIklan = ppnEl.checked;
+    D.fees[D.platform] = D.fees[D.platform] || { ...CALC_PLATFORMS[D.platform] };
+    const fp = D.fees[D.platform];
+    fp.admPct = val("c-adm-pct");
+    fp.transPct = val("c-trans-pct");
+    fp.promoPct = val("c-promo-pct");
+    fp.fix = val("c-fix");
+    fp.ongkirPct = val("c-ongkir-pct");
+    fp.affPct = val("c-aff-pct");
+    fp.umkmPct = val("c-umkm-pct");
+    D.targetQtyHari = val("c-qty-hari");
   };
 
   const btnKirim = document.getElementById("c-kirim");
@@ -6857,7 +6876,14 @@ function bindCalc() {
 
   const bindNum = (id, cb) => {
     const el = document.getElementById(id);
-    if (el) el.addEventListener("input", () => { cb(el.value); updateCalc(); });
+    if (!el) return;
+    const handler = () => {
+      D.fees[D.platform] = D.fees[D.platform] || { ...CALC_PLATFORMS[D.platform] };
+      cb(el.value);
+      updateCalc();
+    };
+    el.addEventListener("input", handler);
+    el.addEventListener("change", handler);
   };
   bindNum("c-adm-pct", v => (D.fees[D.platform].admPct = +v || 0));
   bindNum("c-trans-pct", v => (D.fees[D.platform].transPct = +v || 0));
