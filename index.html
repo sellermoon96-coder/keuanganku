@@ -2690,11 +2690,37 @@ function periode(extraBtn = "") {
   </div>`;
 }
 
+const KEY_PERIODE = "ktoko_periode_terakhir";
+function simpanPeriode(thn = S.thn, bln = S.bln) {
+  try {
+    localStorage.setItem(KEY_PERIODE, JSON.stringify({ thn: +thn, bln: String(bln) }));
+  } catch (e) {}
+}
+function muatPeriode() {
+  try {
+    const raw = localStorage.getItem(KEY_PERIODE);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d && (d.bln === "ytd" || (/^\d+$/.test(String(d.bln)) && +d.bln >= 0 && +d.bln <= 11))) {
+      S.bln = String(d.bln);
+    }
+    if (d && Number.isInteger(+d.thn) && +d.thn >= 2000 && +d.thn <= 2100) {
+      S.thn = +d.thn;
+    }
+  } catch (e) {}
+}
+function setPeriode({ thn, bln }) {
+  if (thn !== undefined) S.thn = +thn;
+  if (bln !== undefined) S.bln = String(bln);
+  simpanPeriode();
+  draw();
+}
+
 function bindP() {
   const t = document.getElementById("thn");
-  if (t) t.onchange = e => { S.thn = +e.target.value; draw(); };
+  if (t) t.onchange = e => setPeriode({ thn: e.target.value });
   const b = document.getElementById("bln");
-  if (b) b.onchange = e => { S.bln = e.target.value; draw(); };
+  if (b) b.onchange = e => setPeriode({ bln: e.target.value });
 
   const tipEl = document.getElementById("db-tip");
   if (tipEl) {
@@ -4166,9 +4192,9 @@ function bindJ() {
   const jrTipeEl = document.getElementById("jr-tipe");
   if (jrTipeEl) jrTipeEl.onchange = e => { S.jrTipe = e.target.value; draw(); };
   const jrBlnEl = document.getElementById("jr-bln");
-  if (jrBlnEl) jrBlnEl.onchange = e => { S.bln = e.target.value; draw(); };
+  if (jrBlnEl) jrBlnEl.onchange = e => setPeriode({ bln: e.target.value });
   const jrThnEl = document.getElementById("jr-thn");
-  if (jrThnEl) jrThnEl.onchange = e => { S.thn = +e.target.value; draw(); };
+  if (jrThnEl) jrThnEl.onchange = e => setPeriode({ thn: e.target.value });
   document.querySelectorAll("[data-jr-view]").forEach(btn => {
     btn.onclick = () => { S.jrView = btn.dataset.jrView; draw(); };
   });
@@ -4436,9 +4462,9 @@ function bindS() {
   const tkFilter = document.getElementById("tk-filter");
   if (tkFilter) tkFilter.onchange = e => { S.toko = e.target.value; draw(); };
   const blnFilter = document.getElementById("bln-filter");
-  if (blnFilter) blnFilter.onchange = e => { S.bln = e.target.value; draw(); };
+  if (blnFilter) blnFilter.onchange = e => setPeriode({ bln: e.target.value });
   const thnFilter = document.getElementById("thn-filter");
-  if (thnFilter) thnFilter.onchange = e => { S.thn = +e.target.value; draw(); };
+  if (thnFilter) thnFilter.onchange = e => setPeriode({ thn: e.target.value });
 
   const tipeInp = document.getElementById("m-tipe");
   const grpJual = document.getElementById("m-group-jual");
@@ -6996,6 +7022,7 @@ function draw() {
 }
 
 function mulai() {
+  muatPeriode();
   let savedTheme = null;
   try { savedTheme = localStorage.getItem("ktoko_theme"); } catch (e) {}
   if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
