@@ -2185,11 +2185,11 @@ function rebuildAK() {
 }
 
 function HPPM() {
-  const ev = [], c = {}, opVal = {}, st = {};
+  const ev = [], c = {}, opVal = {}, beAdj = {}, st = {};
   INV.forEach(i => {
     st[i.sku] = { q: i.stok, v: i.stok * i.hrg, l: i.hrg };
   });
-  BE.forEach(b => ev.push({ t: 0, tgl: b.tgl, sku: b.sku, q: b.jml, v: b.tot != null ? b.tot : b.jml * b.hrg }));
+  BE.forEach((b, bi) => ev.push({ t: 0, tgl: b.tgl, sku: b.sku, q: b.jml, v: b.tot != null ? b.tot : b.jml * b.hrg, id: b.id || ("_bi" + bi) }));
   P.forEach(p =>
     ev.push({
       t: 1,
@@ -2212,9 +2212,25 @@ function HPPM() {
     const x = st[e.sku];
     if (!x) return;
     if (e.t == 0) {
-      x.q += e.q;
-      x.v += e.v;
-      x.l = x.q > 0 ? x.v / x.q : x.l;
+      if (x.q < 0 && e.q > 0) {
+        // Tutup stok minus memakai harga beli baru agar selisih harga stok minus
+        // masuk ke penyesuaian HPP dan tidak mendistorsi HPP Satuan sisa stok
+        const unitNew = e.v / e.q;
+        const unitOld = x.v / x.q;
+        const covered = Math.min(e.q, -x.q);
+        const adj = covered * (unitNew - unitOld);
+        if (Math.abs(adj) >= 0.01) {
+          beAdj[e.id] = (beAdj[e.id] || 0) + adj;
+        }
+        x.q += e.q;
+        x.v += e.v - adj;
+        x.l = unitNew;
+      } else {
+        if (x.q === 0) x.v = 0;
+        x.q += e.q;
+        x.v += e.v;
+        x.l = x.q > 0 ? x.v / x.q : (e.q > 0 ? e.v / e.q : x.l);
+      }
     } else if (e.t == 1) {
       const av = x.q > 0 ? x.v / x.q : x.l;
       const k = e.q * av;
@@ -2231,11 +2247,11 @@ function HPPM() {
       if (x.q > 0) x.l = x.v / x.q;
     }
   });
-  return { c, opVal, st };
+  return { c, opVal, beAdj, st };
 }
 
 function JA() {
-  const E = [], d = {}, H = HPPM(), HC = H.c, HV = H.opVal;
+  const E = [], d = {}, H = HPPM(), HC = H.c, HV = H.opVal, HA = H.beAdj || {};
   P.forEach(p => {
     const tk = p.toko || "java";
     const key = p.tgl + "|" + tk;
@@ -2288,10 +2304,11 @@ function JA() {
       });
     });
 
-  BE.forEach(b => {
+  BE.forEach((b, bi) => {
+    const bid = b.id || ("_bi" + bi);
     const val = b.tot != null ? b.tot : b.jml * b.hrg;
     E.push({
-      id: "~b" + b.id,
+      id: "~b" + bid,
       auto: 1,
       tgl: b.tgl,
       ket: "Pembelian " + b.sku + (b.faktur ? " [" + b.faktur + "]" : "") + (b.toko ? " di " + b.toko : "") + " (otomatis)",
@@ -2300,6 +2317,25 @@ function JA() {
         { akun: b.bayar || "1-10003", d: 0, k: val }
       ]
     });
+    const adj = HA[bid] || 0;
+    if (Math.abs(adj) >= 0.01) {
+      const absAdj = Math.abs(adj);
+      E.push({
+        id: "~ba" + bid,
+        auto: 1,
+        tgl: b.tgl,
+        ket: "Penyesuaian HPP tutup stok minus " + b.sku + (b.faktur ? " [" + b.faktur + "]" : "") + " (otomatis)",
+        lines: adj > 0
+          ? [
+              { akun: "5-50300", d: absAdj, k: 0 },
+              { akun: "1-10200", d: 0, k: absAdj }
+            ]
+          : [
+              { akun: "1-10200", d: absAdj, k: 0 },
+              { akun: "5-50300", d: 0, k: absAdj }
+            ]
+      });
+    }
   });
 
   HP.forEach(h =>
@@ -3096,10 +3132,10 @@ function profitHarian() {
 
   const deteksiTokoIklan = ket => {
     const k = String(ket || "").toLowerCase();
-    if (/(kong|kong\s*fat|kf|mall)/.test(k)) return "kong";
-    if (/(java|jv)/.test(k)) return "java";
-    if (/(lazada|laz)/.test(k)) return "lazada";
-    if (/(tiktok|tik\s*tok|tt)/.test(k)) return "tiktok";
+    if (/\b(kong|kong\s*fat|kf|mall)\b/.test(k)) return "kong";
+    if (/\b(java|jv)\b/.test(k)) return "java";
+    if (/\b(lazada|laz)\b/.test(k)) return "lazada";
+    if (/\b(tiktok|tik\s*tok|tt)\b/.test(k)) return "tiktok";
     return null;
   };
 
